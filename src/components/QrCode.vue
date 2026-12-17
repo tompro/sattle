@@ -1,20 +1,26 @@
 <script setup lang="ts">
 // QR display for invoices and bearer notes. White frame matches the
 // lnurl-wallet design language (scanners need the quiet zone).
-import QrcodeVue from 'qrcode.vue';
+import { computed } from 'vue';
+import { encode, toSvg } from '@forgesworn/qr';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     value: string;
     size?: number;
   }>(),
   { size: 220 },
 );
+
+const src = computed(() => {
+  const svg = toSvg(encode(props.value, { ecc: 'M' }));
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+});
 </script>
 
 <template>
   <div class="qr-frame">
-    <qrcode-vue :value="value" :size="size" level="M" render-as="svg" />
+    <img :src="src" :width="size" :height="size" alt="QR code" />
   </div>
 </template>
 
