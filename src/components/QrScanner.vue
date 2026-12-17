@@ -3,43 +3,48 @@
 // getUserMedia). Emits `decode` with the scanned text; parent decides what
 // the payload means (invoice, note, address...).
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import QrScanner from '@agicash/qr-scanner';
+import { start, type Camera } from '@forgesworn/qr/camera';
 
 const emit = defineEmits<{ decode: [text: string]; error: [message: string] }>();
 
 const videoEl = ref<HTMLVideoElement | null>(null);
 const starting = ref(true);
-let scanner: QrScanner | null = null;
+let scanner: Camera | undefined;
 
-onMounted(async () => {
-  try {
-    if (!(await QrScanner.hasCamera())) {
-      emit('error', 'No camera available on this device.');
-      starting.value = false;
-      return;
-    }
-    if (!videoEl.value) return;
-    scanner = new QrScanner(videoEl.value, (result) => emit('decode', result.data), {
-      highlightScanRegion: true,
-    });
-    await scanner.start();
+onMounted(() => {
+  if (!videoEl.value) return;
+  if (!navigator.mediaDevices?.getUserMedia) {
     starting.value = false;
-  } catch (err) {
-    starting.value = false;
-    emit('error', err instanceof Error ? err.message : 'Camera access failed.');
+    emit('error', 'No camera available on this device.');
+    return;
   }
+  scanner = start(
+    videoEl.value,
+    (text) => {
+      // A Quasar dialog can stay mounted during its exit transition.
+      scanner?.stop();
+      emit('decode', text);
+    },
+    {
+      onStream() {
+        starting.value = false;
+      },
+      onError(err) {
+        starting.value = false;
+        emit('error', err instanceof Error ? err.message : 'Camera access failed.');
+      },
+    },
+  );
 });
 
-onBeforeUnmount(() => {
-  scanner?.destroy();
-  scanner = null;
-});
+onBeforeUnmount(() => scanner?.stop());
 </script>
 
 <template>
   <div class="scanner-box">
     <video ref="videoEl" muted playsinline />
     <div v-if="starting" class="scanner-overlay">Starting camera…</div>
+    <div v-else class="scan-guide" aria-hidden="true" />
   </div>
 </template>
 
@@ -56,6 +61,13 @@ onBeforeUnmount(() => {
 video {
   width: 100%;
   display: block;
+}
+.scan-guide {
+  position: absolute;
+  inset: 12%;
+  border: 2px solid #55ffcc;
+  border-radius: 8px;
+  pointer-events: none;
 }
 .scanner-overlay {
   position: absolute;

@@ -20,7 +20,6 @@
     "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
-    "@agicash/qr-scanner": "^0.1.2",
     "@aparajita/capacitor-biometric-auth": "10.0.0",
     "@aparajita/capacitor-secure-storage": "8.0.0",
     "@capacitor/android": "8.4.1",
@@ -29,6 +28,7 @@
     "@capacitor/core": "8.4.1",
     "@capacitor/share": "8.0.1",
     "@fontsource/noto-sans": "^5.3.0",
+    "@forgesworn/qr": "0.3.20",
     "@noble/curves": "^2.3.0",
     "@noble/hashes": "^2.3.0",
     "@quasar/extras": "^2.0.4",
@@ -37,7 +37,6 @@
     "lnurlcash-kit": "0.8.0",
     "nostr-tools": "2.24.3",
     "pinia": "^4.0.2",
-    "qrcode.vue": "^3.10.0",
     "quasar": "^2.25.1",
     "vue": "^3.5.22",
     "vue-i18n": "^11.3.0",
